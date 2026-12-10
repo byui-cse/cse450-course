@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Three Unknown Doors</title>
+  <style>
+    :root { color-scheme: light; --ink:#17243b; --muted:#617089; --line:#dce3ed; --paper:#f4f7fb; --blue:#2658c8; --gold:#efb444; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100% - 32px, 1000px); margin:40px auto 64px; }
+    .eyebrow { margin:0 0 8px; color:var(--blue); font-size:.78rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(2rem,5vw,3.3rem); line-height:1.08; letter-spacing:-.04em; }
+    .intro { max-width:660px; margin:14px 0 26px; color:var(--muted); }
+    .dashboard { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:20px 0 24px; }
+    .stat, .machine, .history, .rules { background:white; border:1px solid var(--line); border-radius:16px; box-shadow:0 6px 20px #17243b0a; }
+    .stat { padding:16px 18px; }
+    .stat span { display:block; color:var(--muted); font-size:.84rem; }
+    .stat strong { display:block; margin-top:2px; font-size:1.8rem; }
+    .machines { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .machine { position:relative; padding:20px; text-align:center; transition:transform .15s, border-color .15s; }
+    .machine:hover { transform:translateY(-2px); border-color:#9eb4e9; }
+    .machine-icon { display:grid; place-items:center; width:112px; height:112px; margin:0 auto 16px; border-radius:28px; background:#edf2ff; font-size:4rem; }
+    .reward-popup { position:absolute; z-index:2; top:50%; left:50%; width:min(230px, calc(100% - 24px)); padding:18px; transform:translate(-50%,-50%); border:2px solid #f0c45d; border-radius:16px; background:#fff; box-shadow:0 12px 36px #17243b55; pointer-events:none; animation:reward-in .18s ease-out; }
+    .reward-popup h3 { margin:0 0 4px; font-size:1rem; }
+    .reward-popup strong { display:block; color:var(--blue); font-size:2rem; line-height:1.15; }
+    @keyframes reward-in { from { opacity:0; transform:translate(-50%,-45%); } to { opacity:1; transform:translate(-50%,-50%); } }
+    .machine h2 { margin:0; font-size:1.3rem; }
+    .machine p { margin:7px 0 16px; color:var(--muted); font-size:.9rem; }
+    button { border:0; border-radius:10px; padding:11px 16px; background:var(--blue); color:white; font:inherit; font-weight:750; cursor:pointer; }
+    button:hover:not(:disabled) { background:#1947aa; }
+    button:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+    button:disabled { cursor:not-allowed; opacity:.48; }
+    .pull { width:100%; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 0; }
+    .secondary { background:#e8edf5; color:var(--ink); }
+    .secondary:hover:not(:disabled) { background:#d9e1ee; }
+    .status { min-height:30px; margin:16px 0 0; font-weight:700; }
+    .below { display:grid; grid-template-columns:1.2fr .8fr; gap:16px; margin-top:20px; }
+    .history, .rules { padding:18px 20px; }
+    .history h2, .rules h2 { margin:0 0 10px; font-size:1.08rem; }
+    .history ol { margin:0; padding-left:24px; color:var(--muted); }
+    .history li { padding:3px 0; }
+    .empty { color:var(--muted); }
+    .rules { display:none; border-color:#f0d899; background:#fffaf0; }
+    .rules.open { display:block; }
+    .rules ul { margin:0; padding-left:20px; }
+    .rules p { margin:0 0 8px; }
+    @media (max-width:680px) { main { margin-top:26px; } .machines { grid-template-columns:1fr; } .below { grid-template-columns:1fr; } }
+    @media (max-width:420px) { .dashboard { gap:8px; } .stat { padding:12px; } .stat strong { font-size:1.5rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Explore · Choose · Learn</p>
+    <h1>Three Unknown Doors</h1>
+    <p class="intro">You have 20 doors to open and want to earn as many points as you can. Each door has a different hidden reward rule. Choose a door to open it and see what reward you get.</p>
+
+    <section class="dashboard" aria-label="Game score">
+      <div class="stat"><span>Total score</span><strong id="score" aria-live="polite">0</strong></div>
+      <div class="stat"><span>Doors opened</span><strong><span id="used">0</span> / 20</strong></div>
+      <div class="stat"><span>Doors remaining</span><strong id="remaining">20</strong></div>
+    </section>
+
+    <section class="machines" aria-label="Choose a door">
+      <article class="machine"><h2>Door 1</h2><div class="machine-icon" aria-hidden="true">🚪</div><button class="pull" data-door="0">Open Door 1</button></article>
+      <article class="machine"><h2>Door 2</h2><div class="machine-icon" aria-hidden="true">🚪</div><button class="pull" data-door="1">Open Door 2</button></article>
+      <article class="machine"><h2>Door 3</h2><div class="machine-icon" aria-hidden="true">🚪</div><button class="pull" data-door="2">Open Door 3</button></article>
+    </section>
+
+    <div class="toolbar">
+      <button id="rulesButton" class="secondary" aria-expanded="false" aria-controls="rules">Reveal reward rules</button>
+      <button id="resetButton" class="secondary">Start a new round</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">Choose any door to make your first move.</p>
+
+    <section class="below">
+      <div class="history"><h2>Your doors</h2><ol id="history"><li class="empty">Your choices and rewards will appear here.</li></ol></div>
+      <aside id="rules" class="rules" aria-label="Payout rules">
+        <h2>Door reward rules</h2>
+        <p>The rules are randomly assigned to Doors 1, 2, and 3 at the start of each round.</p>
+        <ul id="ruleList"></ul>
+      </aside>
+    </section>
+  </main>
+  <script>
+    (() => {
+      let shuffled = [];
+      const names = ["1", "2", "3"];
+      const history = document.getElementById("history");
+      const status = document.getElementById("status");
+      const ruleList = document.getElementById("ruleList");
+      let score = 0;
+      let used = 0;
+
+      function clearRewardPopups() {
+        document.querySelectorAll(".reward-popup").forEach(popup => {
+          clearTimeout(popup.dismissTimer);
+          popup.remove();
+        });
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function assignRules() {
+        const steadyReward = randomInt(1, 3);
+        const frequentChance = randomInt(35, 85);
+        const frequentReward = randomInt(2, 4);
+        const jackpotChance = randomInt(8, 30);
+        const jackpotReward = randomInt(6, 15);
+        const rules = [
+          {
+            name: "Steady reward",
+            detail: `100% chance of ${steadyReward} ${steadyReward === 1 ? "point" : "points"}.`,
+            payout: () => steadyReward
+          },
+          {
+            name: "Frequent reward",
+            detail: `${frequentChance}% chance of ${frequentReward} points; otherwise 0 points.`,
+            payout: () => Math.random() * 100 < frequentChance ? frequentReward : 0
+          },
+          {
+            name: "Jackpot",
+            detail: `${jackpotChance}% chance of ${jackpotReward} points; otherwise 0 points.`,
+            payout: () => Math.random() * 100 < jackpotChance ? jackpotReward : 0
+          }
+        ];
+        shuffled = [...rules];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        ruleList.replaceChildren();
+        shuffled.forEach((rule, index) => {
+          const li = document.createElement("li");
+          li.textContent = `Door ${names[index]} — ${rule.name}: ${rule.detail}`;
+          ruleList.append(li);
+        });
+      }
+
+      function pull(index) {
+        if (used >= 20) return;
+        const points = shuffled[index].payout();
+        used += 1;
+        score += points;
+        document.getElementById("score").textContent = score;
+        document.getElementById("used").textContent = used;
+        document.getElementById("remaining").textContent = 20 - used;
+        if (history.querySelector(".empty")) history.replaceChildren();
+        const item = document.createElement("li");
+        item.textContent = `Move ${used}: Door ${names[index]} paid ${points} ${points === 1 ? "point" : "points"}.`;
+        history.append(item);
+        status.textContent = used < 20
+          ? `Door ${names[index]} paid ${points} ${points === 1 ? "point" : "points"}. ${20 - used} ${20 - used === 1 ? "door" : "doors"} left to open.`
+          : `Round over! You earned ${score} ${score === 1 ? "point" : "points"}. Reveal the rules or start a new round.`;
+        const card = document.querySelector(`.pull[data-door="${index}"]`).closest(".machine");
+        const popup = document.createElement("div");
+        popup.className = "reward-popup";
+        popup.setAttribute("role", "status");
+        const heading = document.createElement("h3");
+        heading.textContent = `Door ${names[index]} reward`;
+        const amount = document.createElement("strong");
+        amount.textContent = points === 0 ? "0 points" : `+${points} ${points === 1 ? "point" : "points"}`;
+        popup.append(heading, amount);
+        card.append(popup);
+        popup.dismissTimer = setTimeout(() => popup.remove(), 3000);
+      }
+
+      document.querySelectorAll(".pull").forEach(button => {
+        button.addEventListener("click", () => {
+          clearRewardPopups();
+          pull(Number(button.dataset.door));
+        });
+      });
+      document.getElementById("rulesButton").addEventListener("click", event => {
+        const panel = document.getElementById("rules");
+        const open = panel.classList.toggle("open");
+        event.currentTarget.setAttribute("aria-expanded", String(open));
+        event.currentTarget.textContent = open ? "Hide reward rules" : "Reveal reward rules";
+      });
+      document.getElementById("resetButton").addEventListener("click", () => {
+        score = 0;
+        used = 0;
+        document.getElementById("score").textContent = "0";
+        document.getElementById("used").textContent = "0";
+        document.getElementById("remaining").textContent = "20";
+        history.innerHTML = '<li class="empty">Your choices and rewards will appear here.</li>';
+        clearRewardPopups();
+        document.querySelectorAll(".pull").forEach(button => button.disabled = false);
+        assignRules();
+        const panel = document.getElementById("rules");
+        panel.classList.remove("open");
+        const rulesButton = document.getElementById("rulesButton");
+        rulesButton.setAttribute("aria-expanded", "false");
+        rulesButton.textContent = "Reveal reward rules";
+        status.textContent = "New round! Choose any door for your first move.";
+      });
+      assignRules();
+    })();
+  </script>
+</body>
+</html>
