@@ -53,13 +53,15 @@
 <div class="dialogue">
     <img src="https://byui-cse.github.io/cse450-course/shared/img/monika.jpg">
     <h5>Monika, Senior Developer</h5>
-    <blockquote><p>I agree. The original team used Jane Austen as their training corpus, but you could use any author's work you find at <a href="https://www.gutenberg.org">Project Gutenberg</a>. Just be sure to clean up the data appropriately.</p></blockquote>
+    <blockquote><p>I agree. I put together a <a href="https://raw.githubusercontent.com/byui-cse/cse450-course/master/data/austen/austen.txt">dataset of Jane Austen's works</a> that I'd like you to use for your proof of concept.</p>
+        
+    <p>Then, once you have that working, you could use any author's work you find at <a href="https://www.gutenberg.org">Project Gutenberg</a>. Just be sure to clean up the data appropriately.</p></blockquote>
 </div>
 
 <div class="dialogue">
     <img src="https://byui-cse.github.io/cse450-course/shared/img/thomas.jpg">
     <h5>Thomas, COO of HackPressIO</h5>
-    <blockquote><p>I think that in order for me to feel good about whatever pipeline is being developed, I'd want to see works in the style of something other than Jane Austen. In fact, I'd really like to see the style of more than one author, preferably at least two or three.</p>
+    <blockquote><p>I think that in order for me to feel good about whatever pipeline is being developed, I'd want to see works in the style of something other than Jane Austen. In fact, I'd really like to see the style of more than one author, preferably at least three.</p>
 </blockquote>
 </div>
 
@@ -72,41 +74,28 @@
 </div>
 
 <div class="dialogue">
-    <img src="https://byui-cse.github.io/cse450-course/shared/img/monika.jpg">
-    <h5>Monika, Senior Developer</h5>
-    <blockquote>
-        <p>We had hired another team of developers to convert the RNN to transformers - a generational improvement over RNNs; however that company's developers all left for new jobs, so they only left us with this <a href="https://colab.research.google.com/github/keras-team/keras-io/blob/master/examples/generative/ipynb/text_generation_with_miniature_gpt.ipynb">transformer demo notebook</a>. We'd love to see what you can do with transformers and how it compares to the RNN version.</p></blockquote>
-</div>
-
-<div class="dialogue">
     <img src="https://byui-cse.github.io/cse450-course/shared/img/thomas.jpg">
     <h5>Thomas, COO of HackPressIO</h5>
-    <blockquote><p>Finally, you don't need to use this for all of your styles, but once you have one up and running, could you start a story with the following prompt:</p>
-    <p>"The world seemed like such a peaceful place until the magic tree was discovered in London."</p>
-    <p>I'd like to see how it compares to some others that were generated from the same prompt. You can submit that one as a separate document alongside your traditional executive summary that outlines your approach and your results in the various styles.</p>
+    <blockquote><p>Finally, once you have each style up and running, I'd like to see how your stories compare to some others. Please generate a story for each style and submit them in a separate document alongside your traditional executive summary that details your approach and results.</p>
+
+    <p>To keep our comparisons consistent, for each of your styles, I'd like you to use this prompt:</p>
+
+    <p>The world seemed like such a peaceful place until the magic tree was discovered in London. No one could say who had planted it, or when, but by the second night every window in the street was dark. "It was not there yesterday," said the old gardener, "and I tell you, sir, it is growing still. Last night I</p>
     </blockquote>
 </div>
 
 <h2 id="more-tips-from-johnny">More Tips from Johnny</h2>
-<div class="admonition warning">
-<p class="admonition-title">keras vs tf.keras</p>
-<p>Don't forget the warning from the last module, about how Keras used to be a standalone library, but as of September 2019, it is part of Google's TensorFlow 2.0 library.</p>
-<p>Keep that in mind if you're looking at any tutorial that was written prior to that date. Most of the API and functions will be the same, but your import statements will likely be different. </p>
-<p>For more information, <a href="https://www.pyimagesearch.com/2019/10/21/keras-vs-tf-keras-whats-the-difference-in-tensorflow-2-0/">see this article on the change</a>.</p>
-</div>
 <div class="admonition note">
 <p class="admonition-title">Starter Code</p>
-<p>This <a href="https://colab.research.google.com/github/byui-cse/cse450-course/blob/master/notebooks/starter_publishing.ipynb">Colab notebook</a> contains the starter code left by the previous team. </p>
-<p>There may be better approaches than what that notebook is doing, but it will at least get you started.</p>
+<p>This <a href="https://colab.research.google.com/github/keras-team/keras-io/blob/master/examples/generative/ipynb/text_generation_with_miniature_gpt.ipynb">Colab notebook</a> contains the starter code left by the previous team. </p>
+<p>Feel free to experiment with different approaches as well, but this can at least get you started.</p>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Saving Models</p>
-<p>There are multiple ways to <a href="https://www.tensorflow.org/guide/keras/save_and_serialize">save a Keras model</a>. </p>
-</div>
+
 <div class="dialogue">
     <img src="https://byui-cse.github.io/cse450-course/shared/img/johnny.jpg">
     <h5>Johnny, the Data Science Intern, catches you after work:</h5>
-    <blockquote><p>Hey, I know you're probably busy, so I put a bunch of comments and explanations in <a href="https://colab.research.google.com/github/byui-cse/cse450-course/blob/master/notebooks/starter_publishing.ipynb">the code left behind by the previous team</a>, so make sure you read through those. Also, make sure you review <a href="./keras-rnn.html">the RNN tutorials from the reading assignment</a>.</p></blockquote>
+    <blockquote><p>Hey, I was thinking about it. Because these can take so long to train, it might be a good idea to save the models along the way, in case something goes wrong.</p>
+    <p>Also, because these models use so much GPU cycles, it's a good idea to get started early and do a little bit each day, in case we get limited by our cloud provider.</p></blockquote>
 </div>
 
 <div class="footnote">
